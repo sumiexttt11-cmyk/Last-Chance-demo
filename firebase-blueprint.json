@@ -1,0 +1,192 @@
+{
+  "entities": {
+    "UserProfile": {
+      "title": "UserProfile",
+      "description": "Registered Free Fire community player profile and career esports statistics.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string", "description": "Firebase Auth UID of the user." },
+        "displayName": { "type": "string", "description": "Google account or player display name." },
+        "email": { "type": "string", "description": "Verified account email address." },
+        "photoUrl": { "type": "string", "description": "Optional profile avatar URL." },
+        "inGameName": { "type": "string", "description": "Free Fire In-Game Name (IGN)." },
+        "freeFireUid": { "type": "string", "description": "Free Fire numeric UID." },
+        "bio": { "type": "string", "description": "Optional player bio or preferred role." },
+        "role": { "type": "string", "enum": ["player", "admin"], "description": "Role-based access tier." },
+        "totalMatches": { "type": "integer", "description": "Total official matches played." },
+        "totalKills": { "type": "integer", "description": "Cumulative kills recorded by admins." },
+        "totalWins": { "type": "integer", "description": "Cumulative Booyah wins recorded by admins." },
+        "badges": { "type": "array", "description": "Achievement badges earned in community tournaments." },
+        "createdAt": { "type": "string", "format": "date-time", "description": "Server timestamp on creation." },
+        "updatedAt": { "type": "string", "format": "date-time", "description": "Server timestamp on update." }
+      },
+      "required": ["userId", "displayName", "email", "inGameName", "freeFireUid", "role", "totalMatches", "totalKills", "totalWins", "badges", "createdAt", "updatedAt"]
+    },
+    "AdminRecord": {
+      "title": "AdminRecord",
+      "description": "Authorized tournament administrator registry keyed by Firebase Auth UID.",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string", "description": "Admin Firebase Auth UID." },
+        "email": { "type": "string", "description": "Admin verified Google email." },
+        "grantedBy": { "type": "string", "description": "UID or bootstrap origin that granted access." },
+        "createdAt": { "type": "string", "format": "date-time", "description": "Server timestamp on creation." }
+      },
+      "required": ["uid", "email", "grantedBy", "createdAt"]
+    },
+    "Tournament": {
+      "title": "Tournament",
+      "description": "Free-entry community Free Fire esports tournament event.",
+      "type": "object",
+      "properties": {
+        "title": { "type": "string", "description": "Tournament title." },
+        "subtitle": { "type": "string", "description": "Short tactical tagline." },
+        "bannerKey": { "type": "string", "enum": ["crimson_inferno", "bermuda_ops", "purgatory_drop", "kalahari_siege", "clash_arena"], "description": "Preset esports visual banner identifier." },
+        "gameMode": { "type": "string", "enum": ["SOLO", "DUO", "SQUAD"], "description": "Match format." },
+        "mapName": { "type": "string", "description": "Free Fire arena map name." },
+        "matchDate": { "type": "string", "description": "Scheduled match date." },
+        "matchTime": { "type": "string", "description": "Scheduled match time." },
+        "maxSlots": { "type": "integer", "description": "Maximum player or team slots." },
+        "availableSlots": { "type": "integer", "description": "Remaining open slots." },
+        "rules": { "type": "string", "description": "Tournament fair-play and scoring rules." },
+        "rewardLabel": { "type": "string", "description": "Non-cash recognition reward description." },
+        "status": { "type": "string", "enum": ["upcoming", "active", "completed"], "description": "Lifecycle status." },
+        "featured": { "type": "boolean", "description": "Whether featured on Home Dashboard." },
+        "visibility": { "type": "string", "enum": ["public", "draft"], "description": "Public catalog visibility." },
+        "roomPublished": { "type": "boolean", "description": "Indicates whether admin published private room credentials." },
+        "winnerTeam": { "type": "string", "description": "Optional announced winner label." },
+        "createdBy": { "type": "string", "description": "Admin UID who created the tournament." },
+        "createdAt": { "type": "string", "format": "date-time", "description": "Server timestamp on creation." },
+        "updatedAt": { "type": "string", "format": "date-time", "description": "Server timestamp on update." }
+      },
+      "required": ["title", "subtitle", "bannerKey", "gameMode", "mapName", "matchDate", "matchTime", "maxSlots", "availableSlots", "rules", "rewardLabel", "status", "featured", "visibility", "roomPublished", "createdBy", "createdAt", "updatedAt"]
+    },
+    "TournamentRoomDetails": {
+      "title": "TournamentRoomDetails",
+      "description": "Protected custom room ID and password accessible strictly to admins and approved registered players.",
+      "type": "object",
+      "properties": {
+        "tournamentId": { "type": "string", "description": "Parent tournament ID." },
+        "roomId": { "type": "string", "description": "Private Free Fire custom room ID." },
+        "roomPassword": { "type": "string", "description": "Private Free Fire custom room password." },
+        "serverNote": { "type": "string", "description": "Optional lobby join instructions." },
+        "updatedBy": { "type": "string", "description": "Admin UID who published room info." },
+        "createdAt": { "type": "string", "format": "date-time", "description": "Server timestamp on creation." },
+        "updatedAt": { "type": "string", "format": "date-time", "description": "Server timestamp on update." }
+      },
+      "required": ["tournamentId", "roomId", "roomPassword", "updatedBy", "createdAt", "updatedAt"]
+    },
+    "Registration": {
+      "title": "Registration",
+      "description": "Player or team tournament registration keyed deterministically as {tournamentId}_{userId}.",
+      "type": "object",
+      "properties": {
+        "tournamentId": { "type": "string", "description": "Target tournament ID." },
+        "tournamentTitle": { "type": "string", "description": "Snapshot of tournament title." },
+        "userId": { "type": "string", "description": "Registering player UID." },
+        "inGameName": { "type": "string", "description": "Player Free Fire IGN." },
+        "freeFireUid": { "type": "string", "description": "Player Free Fire UID." },
+        "gameMode": { "type": "string", "enum": ["SOLO", "DUO", "SQUAD"], "description": "Tournament mode." },
+        "teamName": { "type": "string", "description": "Solo tag or Duo/Squad team name." },
+        "partnerInfo": { "type": "string", "description": "Optional teammate IGNs and UIDs for Duo/Squad." },
+        "matchDate": { "type": "string", "description": "Match date snapshot." },
+        "matchTime": { "type": "string", "description": "Match time snapshot." },
+        "status": { "type": "string", "enum": ["pending", "approved", "rejected"], "description": "Admin approval state." },
+        "adminNote": { "type": "string", "description": "Optional reviewer note." },
+        "createdAt": { "type": "string", "format": "date-time", "description": "Server timestamp on creation." },
+        "updatedAt": { "type": "string", "format": "date-time", "description": "Server timestamp on update." }
+      },
+      "required": ["tournamentId", "tournamentTitle", "userId", "inGameName", "freeFireUid", "gameMode", "teamName", "matchDate", "matchTime", "status", "createdAt", "updatedAt"]
+    },
+    "MatchResult": {
+      "title": "MatchResult",
+      "description": "Admin-verified kills, placement, points, and achievement badges for leaderboard and winners history.",
+      "type": "object",
+      "properties": {
+        "tournamentId": { "type": "string", "description": "Tournament ID." },
+        "tournamentTitle": { "type": "string", "description": "Tournament title." },
+        "gameMode": { "type": "string", "enum": ["SOLO", "DUO", "SQUAD"], "description": "Match mode." },
+        "userId": { "type": "string", "description": "Player or captain UID." },
+        "playerName": { "type": "string", "description": "Player IGN." },
+        "freeFireUid": { "type": "string", "description": "Free Fire UID." },
+        "teamName": { "type": "string", "description": "Team or solo display name." },
+        "kills": { "type": "integer", "description": "Verified elimination count." },
+        "placement": { "type": "integer", "description": "Final match placement (1 = Booyah)." },
+        "totalPoints": { "type": "integer", "description": "Total leaderboard score." },
+        "badge": { "type": "string", "description": "Optional achievement badge awarded." },
+        "published": { "type": "boolean", "description": "Whether visible on public leaderboard." },
+        "matchDate": { "type": "string", "description": "Match date." },
+        "createdBy": { "type": "string", "description": "Admin UID who entered the result." },
+        "createdAt": { "type": "string", "format": "date-time", "description": "Server timestamp on creation." },
+        "updatedAt": { "type": "string", "format": "date-time", "description": "Server timestamp on update." }
+      },
+      "required": ["tournamentId", "tournamentTitle", "gameMode", "userId", "playerName", "freeFireUid", "teamName", "kills", "placement", "totalPoints", "published", "matchDate", "createdBy", "createdAt", "updatedAt"]
+    },
+    "Announcement": {
+      "title": "Announcement",
+      "description": "Community tournament news and rule updates published by admins.",
+      "type": "object",
+      "properties": {
+        "title": { "type": "string", "description": "Announcement headline." },
+        "message": { "type": "string", "description": "Announcement body." },
+        "category": { "type": "string", "enum": ["tournament", "rules", "winners", "system"], "description": "Announcement category." },
+        "pinned": { "type": "boolean", "description": "Whether pinned at top of dashboard." },
+        "active": { "type": "boolean", "description": "Whether actively displayed to players." },
+        "createdBy": { "type": "string", "description": "Admin UID." },
+        "createdAt": { "type": "string", "format": "date-time", "description": "Server timestamp on creation." },
+        "updatedAt": { "type": "string", "format": "date-time", "description": "Server timestamp on update." }
+      },
+      "required": ["title", "message", "category", "pinned", "active", "createdBy", "createdAt", "updatedAt"]
+    },
+    "AppNotification": {
+      "title": "AppNotification",
+      "description": "Per-user tournament notification feed.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string", "description": "Recipient Firebase Auth UID." },
+        "title": { "type": "string", "description": "Notification title." },
+        "message": { "type": "string", "description": "Notification message." },
+        "type": { "type": "string", "enum": ["registration_confirmation", "tournament_reminder", "schedule_update", "room_published", "result_announcement", "general"], "description": "Notification event type." },
+        "tournamentId": { "type": "string", "description": "Optional linked tournament ID." },
+        "read": { "type": "boolean", "description": "Whether the player has read this notification." },
+        "createdAt": { "type": "string", "format": "date-time", "description": "Server timestamp on creation." },
+        "updatedAt": { "type": "string", "format": "date-time", "description": "Server timestamp on update." }
+      },
+      "required": ["userId", "title", "message", "type", "read", "createdAt", "updatedAt"]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": {
+      "schema": { "$ref": "#/entities/UserProfile" },
+      "description": "Player profiles isolated by userId (admins can read/manage all profiles)."
+    },
+    "/admins/{adminId}": {
+      "schema": { "$ref": "#/entities/AdminRecord" },
+      "description": "Authorized admin registry."
+    },
+    "/tournaments/{tournamentId}": {
+      "schema": { "$ref": "#/entities/Tournament" },
+      "description": "Public tournament catalog without private room credentials."
+    },
+    "/tournaments/{tournamentId}/private_room/{roomDocId}": {
+      "schema": { "$ref": "#/entities/TournamentRoomDetails" },
+      "description": "Protected custom room ID and password gated to admins and approved players."
+    },
+    "/registrations/{registrationId}": {
+      "schema": { "$ref": "#/entities/Registration" },
+      "description": "Tournament registrations keyed by {tournamentId}_{userId}."
+    },
+    "/match_results/{resultId}": {
+      "schema": { "$ref": "#/entities/MatchResult" },
+      "description": "Admin-entered match kills, placements, points, and badges."
+    },
+    "/announcements/{announcementId}": {
+      "schema": { "$ref": "#/entities/Announcement" },
+      "description": "Admin-managed tournament announcements."
+    },
+    "/notifications/{notificationId}": {
+      "schema": { "$ref": "#/entities/AppNotification" },
+      "description": "Per-user tournament notifications."
+    }
+  }
+}

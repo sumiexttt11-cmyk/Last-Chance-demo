@@ -1,0 +1,6 @@
+{
+  "name": "Last Chance",
+  "description": "Community esports tournament hub for organizing Solo, Duo, and Squad matches, player registrations, room details, leaderboards, and admin management.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
